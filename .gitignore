@@ -1,0 +1,44 @@
+# Білий список: у репозиторії лише вихідний код. Документи (docs/), дані, моделі,
+# кеші, результати експериментів і артефакти збірки ігноруються.
+
+/*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/.python-version
+!/src/
+!/fimida-app/
+
+# Python: скрипти досліджень (без даних, моделей, кешів і ноутбуків)
+/src/*
+!/src/fimida/
+/src/fimida/*
+!/src/fimida/*.py
+!/src/fimida/experiments_v2/
+/src/fimida/experiments_v2/*
+!/src/fimida/experiments_v2/*.py
+
+# Застосунок Fimida (Tauri + Rust + JS)
+/fimida-app/*
+!/fimida-app/index.html
+!/fimida-app/package.json
+!/fimida-app/package-lock.json
+!/fimida-app/vite.config.js
+!/fimida-app/src/
+!/fimida-app/src-tauri/
+/fimida-app/src-tauri/*
+!/fimida-app/src-tauri/src/
+!/fimida-app/src-tauri/icons/
+!/fimida-app/src-tauri/capabilities/
+!/fimida-app/src-tauri/Cargo.toml
+!/fimida-app/src-tauri/Cargo.lock
+!/fimida-app/src-tauri/build.rs
+!/fimida-app/src-tauri/tauri.conf.json
+!/fimida-app/src-tauri/tauri.windows.conf.json
+
+# Скрізь
+.DS_Store
+.claude/
+__pycache__/
+*.py[oc]

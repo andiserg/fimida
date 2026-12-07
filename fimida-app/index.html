@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fimida</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Unified Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="13" height="13" rx="2.5"></rect>
+            <path d="M8 21h10.5A2.5 2.5 0 0 0 21 18.5V8"></path>
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Fimida</h1>
+          <p class="subtitle" data-i18n="app.subtitle">Image Duplicate Finder</p>
+        </div>
+      </div>
+
+      <!-- Results header left: Back + Summary -->
+      <div class="results-header-left">
+        <button id="btn-back" type="button" class="btn btn-back" data-i18n="results.back">← Back</button>
+        <h2 id="results-title"></h2>
+      </div>
+
+      <div class="header-actions">
+        <!-- Compact Threshold Trigger + Popover (Results screen) -->
+        <div class="results-header-controls">
+          <div class="threshold-popover-wrap" id="threshold-popover-wrap">
+            <button
+              type="button"
+              id="btn-threshold-trigger"
+              class="threshold-trigger"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="threshold-popover"
+            >
+              <span id="threshold-trigger-label"></span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="threshold-popover" id="threshold-popover" role="dialog" data-i18n-aria="threshold.label" hidden>
+              <div class="threshold-slot" data-slot="results"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segmented Language Switch -->
+        <div class="lang-switch" role="group" aria-label="Language / Мова">
+          <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">УКР</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Step 1: Select folders -->
+    <section id="input-section">
+      <div class="input-layout">
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" data-i18n-aria="drop.aria">
+          <div class="drop-zone-content">
+            <div class="drop-zone-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p data-i18n="drop.hint">Drag folders here or</p>
+            <button id="btn-browse" type="button" class="btn btn-secondary" data-i18n="drop.browse">Browse Folders</button>
+          </div>
+        </div>
+
+        <div id="selected-paths" class="selected-paths" hidden>
+          <div class="selected-paths-header">
+            <h3 data-i18n="paths.selected">Selected:</h3>
+            <button id="btn-clear" type="button" class="btn btn-small" data-i18n="paths.clear">Clear all</button>
+          </div>
+          <ul id="paths-list"></ul>
+        </div>
+
+        <div id="confirm-section" class="confirm-section" hidden>
+          <div class="confirm-info">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span id="image-count-text"></span>
+          </div>
+          <div class="confirm-controls">
+            <div class="threshold-slot" data-slot="input"></div>
+            <button id="btn-search" type="button" class="btn btn-primary" data-i18n="search.start">Find Duplicates</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Progress Section -->
+    <section id="progress-section" hidden>
+      <div class="progress-container">
+        <div class="progress-spinner" aria-hidden="true"></div>
+        <div class="progress-status-row">
+          <p id="progress-text" data-i18n="progress.init">Loading model…</p>
+          <span class="progress-pct" id="progress-pct"></span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Results Section -->
+    <section id="results-section" hidden>
+      <div class="results-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-auto-select" type="button" class="btn btn-secondary">
+            <span id="btn-auto-select-label" data-i18n="results.autoSelect">Auto-select duplicates (keep ★)</span>
+            <kbd class="kbd-hint" id="btn-clear-kbd" hidden>Esc</kbd>
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <button
+            type="button"
+            id="btn-legend"
+            class="btn btn-icon"
+            aria-expanded="true"
+            aria-controls="results-legend"
+            data-i18n-title="legend.toggle"
+          >?</button>
+        </div>
+      </div>
+
+      <!-- Unobtrusive, dismissible Legend -->
+      <div class="results-legend" id="results-legend" role="region" data-i18n-aria="legend.toggle">
+        <span class="legend-item">
+          <span class="legend-badge ref">★</span>
+          <span data-i18n="legend.ref">reference photo (highest resolution)</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">86%</span>
+          <span data-i18n="legend.sim">similarity to it</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge weak">~64%</span>
+          <span data-i18n="legend.weak">below threshold, via another photo</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge hovered">◉</span>
+          <span data-i18n="legend.compare">hover or focus to compare with it</span>
+        </span>
+        <span class="legend-item">
+          <span><kbd class="kbd-hint">Tab</kbd> <kbd class="kbd-hint">Space</kbd> <kbd class="kbd-hint">Enter</kbd></span>
+          <span data-i18n="legend.keys">move · select · preview</span>
+        </span>
+        <button type="button" id="btn-legend-close" class="legend-close" data-i18n-aria="legend.close">&times;</button>
+      </div>
+
+      <div id="groups-container" class="groups-container"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Action Bar -->
+  <div id="action-bar" class="action-bar" hidden>
+    <div class="action-bar-inner">
+      <span id="action-bar-count"></span>
+      <div id="ab-buttons" class="action-bar-buttons">
+        <button id="ab-move" type="button" class="btn btn-secondary" data-i18n="action.move">Move to Folder</button>
+        <button id="ab-delete" type="button" class="btn btn-danger" data-i18n="action.trash">Move to Trash</button>
+      </div>
+      <div id="ab-confirm" class="action-bar-confirm" hidden>
+        <div class="confirm-message">
+          <span id="ab-lose-warning" class="confirm-lose-warning" hidden></span>
+          <span id="ab-confirm-text"></span>
+        </div>
+        <div class="confirm-actions">
+          <button id="ab-confirm-no" type="button" class="btn btn-secondary" data-i18n="action.keep">Keep files</button>
+          <button id="ab-confirm-yes" type="button" class="btn btn-danger"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="image-modal" class="modal-overlay" role="dialog" aria-modal="true" hidden>
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="modal-close" data-i18n-aria="modal.close">&times;</button>
+      <div class="modal-image-wrapper">
+        <div class="modal-spinner" id="modal-spinner"></div>
+        <img class="modal-image" id="modal-image" alt="" />
+      </div>
+      <div class="modal-info" id="modal-info"></div>
+    </div>
+  </div>
+
+  <!-- One threshold control, cloned into the scan screen and the results popover and kept in sync. -->
+  <template id="threshold-template">
+    <div class="threshold-control">
+      <div class="threshold-header-row">
+        <label data-i18n="threshold.label">Minimum similarity:</label>
+        <span class="threshold-value">67.5%</span>
+      </div>
+      <input type="range" class="threshold-input" min="60" max="90" step="0.5" value="67.5" data-i18n-aria="threshold.label" />
+      <div class="threshold-labels">
+        <span data-i18n="threshold.more">60% · more results</span>
+        <span data-i18n="threshold.fewer">90% · near-identical only</span>
+      </div>
+      <div class="threshold-presets">
+        <button type="button" class="preset-btn" data-value="62">
+          <span data-i18n="threshold.loose">Loose</span>
+          <span class="preset-pct">62%</span>
+        </button>
+        <button type="button" class="preset-btn active" data-value="67.5">
+          <span data-i18n="threshold.balanced">Balanced (default)</span>
+          <span class="preset-pct">67.5%</span>
+        </button>
+        <button type="button" class="preset-btn" data-value="75">
+          <span data-i18n="threshold.strict">Strict</span>
+          <span class="preset-pct">75%</span>
+        </button>
+      </div>
+      <p class="threshold-scale" data-i18n="threshold.scale">Different photos usually score about 20%, duplicates about 86%.</p>
+    </div>
+  </template>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
